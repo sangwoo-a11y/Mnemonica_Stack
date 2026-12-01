@@ -300,6 +300,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 36px; }
 .toolbar input[type="search"] { flex: 1 1 220px; min-width: 0; }
 .chunk-block { margin-bottom: 32px; }
+#flipAll:not(.hidden) { animation: pop .5s var(--spring) both; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 10px 6px; }
 @media (min-width: 880px) { .tiles { grid-template-columns: repeat(13, 1fr); } }
 .tile {

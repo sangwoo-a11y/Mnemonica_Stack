@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="Mnemonica">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <header class="top">
@@ -59,7 +59,8 @@
         <input type="search" id="stackSearch" placeholder="검색  11 · QH" aria-label="위치 또는 카드 검색">
         <label class="toggle"><input type="checkbox" id="hideCards"><span>카드 가리기</span></label>
         <label class="toggle"><input type="checkbox" id="hidePos"><span>위치 가리기</span></label>
-        <button type="button" class="btn small" id="flipAll">모두 뒤집기</button>
+        <label class="toggle"><input type="checkbox" id="shuffleStack"><span>섞기</span></label>
+        <button type="button" class="btn small hidden" id="flipAll">모두 뒤집기</button>
       </div>
       <div id="stackGrid"></div>
     </section>
@@ -198,6 +199,6 @@
     </form>
   </dialog>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

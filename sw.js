@@ -1,7 +1,7 @@
 // 네트워크 우선, 오프라인이면 캐시 사용 (같은 출처 요청만)
-const CACHE = 'mnemonica-v3';
+const CACHE = 'mnemonica-v4';
 const CORE = [
-  './', 'index.html', 'styles.css?v=3', 'app.js?v=3', 'manifest.webmanifest',
+  './', 'index.html', 'styles.css?v=4', 'app.js?v=4', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
 ];
 
