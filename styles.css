@@ -80,6 +80,9 @@ p { margin: 0 0 .8em; }
   transition: background-color .5s var(--ease), border-color .5s var(--ease);
 }
 .top-row { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.btn.install { padding: 7px 14px 7px 12px; gap: 6px; }
+.btn.install:not(.hidden) { animation: rise .6s var(--ease) both; }
 .brand { font-weight: 800; font-size: 1.15rem; letter-spacing: -.04em; color: var(--fg); text-decoration: none; }
 .nav-row { padding-bottom: 14px; }
 .main { padding-top: 48px; padding-bottom: 80px; }
@@ -241,7 +244,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   box-shadow: var(--shadow);
 }
 .numbox.q { background: transparent; color: var(--line-2); border: 2px dashed var(--line-2); box-shadow: none; font-weight: 600; }
-.numbox.md { width: 96px; font-size: 44px; border-radius: 14px; }
 
 /* 애니메이션 */
 .flip { animation: flip .75s var(--spring) both; }
@@ -356,16 +358,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .pos-ans { display: flex; justify-content: center; gap: 8px; }
 .pos-ans input { width: 150px; font-size: 1.3rem; text-align: center; font-weight: 700; }
 
-/* 암송 */
-.seq-ask { display: flex; flex-direction: column; align-items: center; margin-bottom: 20px; }
-.seq-ask .feedback { margin: 18px 0 10px; }
-.dealt { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 6px; margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line); }
-.dealt:empty { display: none; }
-.dealt-item { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: .68rem; font-weight: 700; color: var(--muted); animation: pop .5s var(--spring) both; }
-.dealt-item.bad .card { outline: 2px dashed var(--fg); outline-offset: 2px; }
-.dealt-item.late .card { outline: 2px dotted var(--muted); outline-offset: 2px; }
-.dealt-item.bad span, .dealt-item.late span { color: var(--fg); text-decoration: line-through; }
-
 /* 결과 */
 .result { max-width: 640px; margin: 0 auto; text-align: center; }
 .big-stat { font-size: 3.4rem; font-weight: 800; letter-spacing: -.05em; line-height: 1.1; margin: 8px 0 32px; font-variant-numeric: tabular-nums; }
@@ -431,6 +423,18 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); backdrop-filter: blur(4px); }
 .memo-head { display: flex; align-items: center; gap: 16px; }
 .memo-pos { font-size: 1.8rem; font-weight: 800; letter-spacing: -.04em; }
 .memo-form textarea { width: 100%; resize: vertical; }
+
+/* 앱 추가 안내 */
+.install-form { align-items: center; text-align: center; }
+.install-icon { border-radius: 16px; box-shadow: var(--shadow); }
+.install-title { font-size: 1.2rem; font-weight: 800; letter-spacing: -.03em; }
+.install-steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 10px; }
+.install-steps li { counter-increment: s; display: flex; align-items: center; gap: 8px; justify-content: center; }
+.install-steps li::before {
+  content: counter(s); display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--fg); color: var(--bg); font-size: .75rem; font-weight: 700;
+}
+.install-form .actions { margin-top: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

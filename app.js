@@ -506,8 +506,11 @@ function makeQuestion(type, p) {
 }
 function quizStart(prev) {
   let qs;
-  if (prev) qs = shuffle(prev.map(q => makeQuestion(q.type, q.p)));
-  else {
+  const order = $('#quizOrder').value;
+  if (prev) {
+    qs = prev.map(q => makeQuestion(q.type, q.p));
+    if (order === 'rand') shuffle(qs);
+  } else {
     const types = $$('#quizTypes input:checked').map(i => i.value);
     if (!types.length) { $('#quizErr').textContent = '유형을 하나 이상 고르세요'; return; }
     $('#quizErr').textContent = '';
@@ -515,11 +518,16 @@ function quizStart(prev) {
     const n = +$('#quizN').value;
     const pool = [];
     for (let p = f; p <= t; p++) pool.push(p);
+    const pickType = () => types[Math.floor(Math.random() * types.length)];
     qs = [];
-    let bag = [];
-    while (qs.length < n) {
-      if (!bag.length) bag = shuffle(pool.slice());
-      qs.push(makeQuestion(types[Math.floor(Math.random() * types.length)], bag.pop()));
+    if (order === 'seq') {
+      for (const p of pool.slice(0, n)) qs.push(makeQuestion(pickType(), p));
+    } else {
+      let bag = [];
+      while (qs.length < n) {
+        if (!bag.length) bag = shuffle(pool.slice());
+        qs.push(makeQuestion(pickType(), bag.pop()));
+      }
     }
   }
   qz.session++;
@@ -626,97 +634,6 @@ $('#quizPosAns').addEventListener('submit', e => {
 });
 
 /* =========================================================
- * 암송
- * ========================================================= */
-const sq = { active: false, timer: null };
-pickers.seq = createPicker($('#seqPicker'), code => seqPick(code));
-function seqStart() {
-  const [f, t] = ranges.seq.get();
-  Object.assign(sq, {
-    active: true, from: f, to: t, idx: f, mistakes: 0, tried: false,
-    strict: $('#seqStrict').checked, t0: Date.now(), log: [],
-  });
-  $('#seqDealt').innerHTML = '';
-  $('#seqFb').innerHTML = '&nbsp;';
-  $('#seqFb').className = 'feedback';
-  clearInterval(sq.timer);
-  sq.timer = setInterval(seqTick, 500);
-  seqTick();
-  setView('seq', 'trainer');
-  seqShow();
-}
-function seqTick() { $('#seqTime').textContent = fmtClock(Date.now() - sq.t0); }
-function seqShow() {
-  const total = sq.to - sq.from + 1, done = sq.idx - sq.from;
-  $('#seqPos').innerHTML = numBox(sq.idx, 'md enter');
-  $('#seqBar').style.width = `${(done / total) * 100}%`;
-  $('#seqMist').textContent = `${done} / ${total} · ✕ ${sq.mistakes}`;
-  pickers.seq.reset();
-}
-function seqDeal(code, status) {
-  sq.log.push({ p: sq.idx, code, status });
-  $('#seqDealt').insertAdjacentHTML('beforeend', `<div class="dealt-item ${status}"><span>${sq.idx}</span>${cardHTML(code, 'sm')}</div>`);
-}
-function seqAdvance() {
-  sq.idx++;
-  sq.tried = false;
-  if (sq.idx > sq.to) seqFinish(); else seqShow();
-}
-function seqPick(code) {
-  if (!sq.active) return;
-  const ans = STACK[sq.idx - 1];
-  const fb = $('#seqFb');
-  if (code === ans) {
-    if (!sq.tried) record(ans, true);
-    fb.className = 'feedback ok';
-    fb.innerHTML = `✓  ${labelHTML(ans)}`;
-    seqDeal(ans, sq.tried ? 'late' : 'ok');
-    seqAdvance();
-    return;
-  }
-  if (!sq.tried) { record(ans, false); sq.mistakes++; }
-  fb.className = 'feedback bad';
-  if (sq.strict) {
-    sq.tried = true;
-    fb.innerHTML = `✕  ${labelHTML(code)}`;
-    seqShow();
-    replay($('#seqPos .numbox'), 'shake');
-  } else {
-    fb.innerHTML = `✕  ${sq.idx}번 = ${labelHTML(ans)}`;
-    seqDeal(ans, 'bad');
-    seqAdvance();
-  }
-}
-function seqHint() {
-  if (!sq.active) return;
-  const ans = STACK[sq.idx - 1];
-  if (!sq.tried) { record(ans, false); sq.mistakes++; }
-  const fb = $('#seqFb');
-  fb.className = 'feedback bad';
-  fb.innerHTML = `${sq.idx}번 = ${labelHTML(ans)}`;
-  seqDeal(ans, 'bad');
-  seqAdvance();
-}
-function seqFinish() {
-  sq.active = false;
-  clearInterval(sq.timer);
-  const ms = Date.now() - sq.t0;
-  const total = sq.to - sq.from + 1;
-  const misses = sq.log.filter(l => l.status !== 'ok');
-  $('#seqResult').innerHTML = `
-    <p class="big-stat">${total - misses.length} / ${total}<small>${sq.from}–${sq.to} · ${fmtClock(ms)} · 장당 ${fmtSec(ms / total)}</small></p>
-    ${misses.length ? miniList(misses.map(l => [l.p, l.code])) : ''}
-    <div class="actions">
-      <button type="button" class="btn primary" data-act="seq-again">다시</button>
-      <button type="button" class="btn" data-act="seq-setup">설정</button>
-    </div>`;
-  setView('seq', 'result');
-}
-$('#seqStart').addEventListener('click', seqStart);
-$('#seqHint').addEventListener('click', seqHint);
-$('#seqQuit').addEventListener('click', () => { sq.active = false; clearInterval(sq.timer); setView('seq', 'setup'); });
-
-/* =========================================================
  * 통계
  * ========================================================= */
 function weakList() {
@@ -783,8 +700,6 @@ document.addEventListener('click', e => {
     case 'quiz-wrong': quizStart(qz.lastWrong); break;
     case 'quiz-again': quizStart(); break;
     case 'quiz-setup': setView('quiz', 'setup'); break;
-    case 'seq-again': seqStart(); break;
-    case 'seq-setup': setView('seq', 'setup'); break;
     case 'weak-flash': { const w = weakList(); showTab('flash'); flashStart(w); break; }
     case 'reset-stats':
       if (confirm('학습 기록을 모두 지울까요? (메모는 유지)')) {
@@ -804,7 +719,7 @@ document.addEventListener('click', e => {
 
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
-  if ($('#memoDialog').open) return;
+  if (document.querySelector('dialog[open]')) return;
   const tag = e.target.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   if (tag === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
@@ -821,11 +736,40 @@ document.addEventListener('keydown', e => {
       inp.value += e.key;
       handled = true;
     }
-  } else if (currentTab === 'seq' && sq.active) {
-    handled = pickers.seq.key(e.key);
   }
   if (handled) e.preventDefault();
 });
+
+/* =========================================================
+ * 앱 추가 (PWA)
+ * ========================================================= */
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installPrompt = null;
+function updateInstallBtn() {
+  $('#installBtn').classList.toggle('hidden', isStandalone() || !(installPrompt || isIOS));
+}
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installPrompt = e;
+  updateInstallBtn();
+});
+window.addEventListener('appinstalled', () => { installPrompt = null; updateInstallBtn(); });
+$('#installBtn').addEventListener('click', async () => {
+  if (installPrompt) {
+    installPrompt.prompt();
+    try { await installPrompt.userChoice; } catch (e) { /* 무시 */ }
+    installPrompt = null;
+    updateInstallBtn();
+  } else {
+    $('#installDialog').showModal();
+  }
+});
+updateInstallBtn();
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
 
 /* ---------- 시작 ---------- */
 showTab((location.hash || '#home').slice(1));
