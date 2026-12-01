@@ -320,6 +320,7 @@ function renderHome() {
  * ========================================================= */
 const stackPeek = new Set();
 let justPeeked = null;
+let stackOrder = null; // 섞기 켜면 무작위 순서 배열
 function stackTarget() {
   const q = $('#stackSearch').value.trim();
   if (!q) return null;
@@ -331,14 +332,17 @@ function renderStack(scroll = false, animate = false) {
   const hit = stackTarget();
   const grid = $('#stackGrid');
   grid.classList.toggle('animate', animate);
-  grid.innerHTML = CHUNKS.map(([f, t]) => `<div class="chunk-block"><div class="tiles">${
-    STACK.slice(f - 1, t).map((c, i) => {
-      const p = f + i, peek = stackPeek.has(c), memo = store.memos[c];
-      const masked = (hideC || hideP) && !peek;
-      const cls = ['tile', hideC && !peek ? 'mask-card' : '', hideP && !peek ? 'mask-pos' : '', hit === c ? 'hit' : '', memo ? 'has-memo' : ''].join(' ');
-      return `<button type="button" class="${cls}" data-c="${c}" style="--i:${p - 1}" aria-label="${masked ? '가려진 카드' : `${p}번 ${cardName(c)}`}">
-        <span class="tpos">${p}</span>${cardHTML(c, 'md', c === justPeeked ? 'flip' : '')}${memo ? `<span class="tmemo">${esc(memo)}</span>` : ''}</button>`;
-    }).join('')}</div></div>`).join('');
+  $('#flipAll').classList.toggle('hidden', !hideC);
+  const tile = (c, i) => {
+    const p = POS[c], peek = stackPeek.has(c), memo = store.memos[c];
+    const masked = (hideC || hideP) && !peek;
+    const cls = ['tile', hideC && !peek ? 'mask-card' : '', hideP && !peek ? 'mask-pos' : '', hit === c ? 'hit' : '', memo ? 'has-memo' : ''].join(' ');
+    return `<button type="button" class="${cls}" data-c="${c}" style="--i:${i}" aria-label="${masked ? '가려진 카드' : `${p}번 ${cardName(c)}`}">
+      <span class="tpos">${p}</span>${cardHTML(c, 'md', c === justPeeked ? 'flip' : '')}${memo ? `<span class="tmemo">${esc(memo)}</span>` : ''}</button>`;
+  };
+  const groups = stackOrder ? [stackOrder] : CHUNKS.map(([f, t]) => STACK.slice(f - 1, t));
+  let n = 0;
+  grid.innerHTML = groups.map(g => `<div class="chunk-block"><div class="tiles">${g.map(c => tile(c, n++)).join('')}</div></div>`).join('');
   justPeeked = null;
   if (scroll && hit) {
     const el = $(`.tile[data-c="${hit}"]`);
@@ -348,8 +352,12 @@ function renderStack(scroll = false, animate = false) {
 $('#stackSearch').addEventListener('input', () => renderStack(true));
 $('#hideCards').addEventListener('change', () => { stackPeek.clear(); renderStack(false, true); });
 $('#hidePos').addEventListener('change', () => { stackPeek.clear(); renderStack(false, true); });
+$('#shuffleStack').addEventListener('change', e => {
+  stackOrder = e.target.checked ? shuffle(STACK.slice()) : null;
+  renderStack(false, true);
+});
 $('#flipAll').addEventListener('click', () => {
-  if (stackPeek.size) stackPeek.clear(); else STACK.forEach(c => stackPeek.add(c));
+  if (stackPeek.size === STACK.length) stackPeek.clear(); else STACK.forEach(c => stackPeek.add(c));
   renderStack(false, true);
 });
 $('#stackGrid').addEventListener('click', e => {
